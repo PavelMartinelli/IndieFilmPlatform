@@ -7,7 +7,6 @@ public class Subscription : Entity<Guid>
     public Guid MovieId { get; private set; }
     public Movie Movie { get; private set; }
     public Guid UserId { get; private set; }
-    public User User { get; private set; }
     public DateTime SubscribedAt { get; private set; }
     
     private Subscription(Guid id, Guid movieId, Guid userId, DateTime subscribedAt)

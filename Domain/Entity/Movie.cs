@@ -17,7 +17,6 @@ public class Movie : Entity<Guid>, IAggregateRoot
     public DateTime CreatedAt { get; private set; }
     
     public Guid CreatorId { get; private set; }
-    public User Creator;
     
     public IReadOnlyCollection<Screening> Screenings => _screenings.AsReadOnly();
     public IReadOnlyCollection<FestivalParticipation> FestivalParticipations => _festivalParticipations.AsReadOnly();
@@ -45,6 +44,8 @@ public class Movie : Entity<Guid>, IAggregateRoot
         CreatorId = creatorId;
         CreatedAt = createdAt;
     }
+    protected Movie() : base(Guid.NewGuid())
+    { }
     
     
     public static Movie Create(string title, string description, Year year, int durationMinutes,

@@ -23,6 +23,8 @@ public class FestivalParticipation: Entity<Guid>
         Award = award;
         Category = category;
     }
+    protected FestivalParticipation() : base(Guid.NewGuid())
+    { }
     
     public static FestivalParticipation Create(Guid movieId, string festivalName, Year year,
         string? award = null, string? category = null)

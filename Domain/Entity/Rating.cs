@@ -8,7 +8,6 @@ public class Rating : Entity<Guid>
     public Guid MovieId { get; private set; }
     public Movie Movie { get; private set; }
     public Guid UserId { get; private set; }
-    public User User { get; private set; }
     public RatingValue Score { get; private set; }
     public DateTime RatedAt { get; private set; }
     
@@ -20,6 +19,8 @@ public class Rating : Entity<Guid>
         Score = score;
         RatedAt = ratedAt;
     }
+    protected Rating() : base(Guid.NewGuid())
+    { }
     
     public static Rating Create(Guid movieId, Guid userId, RatingValue score)
     {

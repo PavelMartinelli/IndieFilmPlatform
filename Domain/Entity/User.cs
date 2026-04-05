@@ -6,10 +6,10 @@ namespace Domain.Entitie;
 public class User: Entity<Guid>, IAggregateRoot
 {
     public string Email { get; private set; }
-    public string UserName { get; private set; }
+    public string FullName { get; private set; }
     public UserRole Role { get; private set; }
     public DateTime RegisteredAt { get; init; }
-    public DateTime? BirthDate { get; init; }
+    public DateTime? Birthday { get; init; }
     
     public IReadOnlyCollection<Movie> Movies => _movies.AsReadOnly();
     public IReadOnlyCollection<Rating> Ratings => _ratings.AsReadOnly();
@@ -19,17 +19,17 @@ public class User: Entity<Guid>, IAggregateRoot
     private readonly List<Rating> _ratings = [];
     private readonly List<Subscription> _subscriptions = [];
     
-    private User(Guid id, string email, string userName, UserRole role, DateTime registeredAt, DateTime? birthDate) : base(id)
+    private User(Guid id, string email, string fullName, UserRole role, DateTime registeredAt, DateTime? birthday) : base(id)
     {
         Email = email;
-        UserName = userName;
+        FullName = fullName;
         Role = role;
         RegisteredAt = registeredAt;
-        BirthDate = birthDate;
+        Birthday = birthday;
     }
 
     public static User Register(string email, string fullName, UserRole role,
-        DateTime registeredAt, DateTime birthDate = default)
+        DateTime registeredAt, DateTime birthday = default)
     {
         if (string.IsNullOrWhiteSpace(email))
             throw new ArgumentException("Email cannot be empty", nameof(email));
@@ -37,7 +37,7 @@ public class User: Entity<Guid>, IAggregateRoot
             throw new ArgumentException("FullName cannot be empty", nameof(fullName));
         
         var guid = Guid.NewGuid();
-        return new User(guid, email, fullName, role, registeredAt, birthDate);
+        return new User(guid, email, fullName, role, registeredAt, birthday);
     }
 
     private void SetRole(UserRole role)
