@@ -39,6 +39,24 @@ public class User: Entity<Guid>, IAggregateRoot
         var guid = Guid.NewGuid();
         return new User(guid, email, fullName, role, registeredAt, birthday);
     }
+    
+    public static User Create(
+        Guid id,
+        string email,
+        string fullName,
+        UserRole role,
+        DateTime registeredAt,
+        DateTime? birthday)
+    {
+        if (id == Guid.Empty)
+            throw new ArgumentException("Id cannot be empty", nameof(id));
+        if (string.IsNullOrWhiteSpace(email))
+            throw new ArgumentException("Email cannot be empty", nameof(email));
+        if (string.IsNullOrWhiteSpace(fullName))
+            throw new ArgumentException("FullName cannot be empty", nameof(fullName));
+
+        return new User(id, email, fullName, role, registeredAt, birthday);
+    }
 
     private void SetRole(UserRole role)
     {

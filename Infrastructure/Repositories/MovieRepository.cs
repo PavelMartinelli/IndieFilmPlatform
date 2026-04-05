@@ -1,42 +1,58 @@
-﻿using Domain.Entitie;
+﻿using System.Runtime.CompilerServices;
+using Domain.Entitie;
 using Domain.Interface;
+using Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Repositories;
 
-public class MovieRepository: IMovieRepository
+public class MovieRepository : Repository<Movie>, IMovieRepository
 {
-    public Task<Movie?> GetByIdAsync(Guid id)
+    public MovieRepository(AppDbContext context) : base(context)
     {
-        throw new NotImplementedException();
     }
 
-    public Task AddAsync(Movie entity)
+    public async IAsyncEnumerable<Movie> GetByCreatorIdAsync(
+        Guid creatorId,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var query = _context.Movies
+            .Where(m => m.CreatorId == creatorId)
+            .AsAsyncEnumerable();
+
+        await foreach (var movie in query.WithCancellation(cancellationToken))
+            yield return movie;
     }
 
-    public Task UpdateAsync(Movie entity)
+    public async IAsyncEnumerable<Movie> GetPublishedAsync(
+        int skip, int take,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var query = _context.Movies
+            .Where(m => m.IsPublished)
+            .OrderByDescending(m => m.CreatedAt)
+            .Skip(skip)
+            .Take(take)
+            .AsAsyncEnumerable();
+
+        await foreach (var movie in query.WithCancellation(cancellationToken))
+            yield return movie;
     }
 
-    public Task DeleteAsync(Movie entity)
-    {
-        throw new NotImplementedException();
-    }
 
-    public Task<IEnumerable<Movie>> GetByCreatorIdAsync(Guid creatorId)
-    {
-        throw new NotImplementedException();
-    }
 
-    public Task<IEnumerable<Movie>> GetPublishedAsync()
+    public async Task<Dictionary<Guid, double>> GetAverageRatingsAsync(
+        IEnumerable<Guid> movieIds, 
+        CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
-    }
+        var query = _context.Ratings
+            .Where(r => movieIds.Contains(r.MovieId))
+            .GroupBy(r => r.MovieId)
+            .Select(g => new { MovieId = g.Key, Average = g.Average(r => r.Score.Value) });
 
-    public Task<Dictionary<Guid, double>> GetAverageRatingsAsync()
-    {
-        throw new NotImplementedException();
+        return await query.ToDictionaryAsync(
+            k => k.MovieId,
+            v => v.Average,
+            cancellationToken);
     }
 }

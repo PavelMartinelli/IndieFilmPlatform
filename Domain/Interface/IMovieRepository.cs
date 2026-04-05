@@ -1,10 +1,12 @@
-﻿using Domain.Entitie;
+﻿using System.Runtime.CompilerServices;
+using Domain.Entitie;
 
 namespace Domain.Interface;
 
 public interface IMovieRepository : IRepository<Movie>
 {
-    public Task<IEnumerable<Movie>> GetByCreatorIdAsync(Guid creatorId);
-    public Task<IEnumerable<Movie>> GetPublishedAsync();
-    Task<Dictionary<Guid, double>> GetAverageRatingsAsync();
+    public IAsyncEnumerable<Movie> GetByCreatorIdAsync(Guid creatorId, CancellationToken cancellationToken);
+    public IAsyncEnumerable<Movie> GetPublishedAsync(int skip, int take, CancellationToken cancellationToken);
+    Task<Dictionary<Guid, double>> GetAverageRatingsAsync(IEnumerable<Guid> movieIds, 
+        CancellationToken cancellationToken = default);
 }

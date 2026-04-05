@@ -1,32 +1,19 @@
 ﻿using Domain.Entitie;
 using Domain.Interface;
+using Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Repositories;
 
-public class SubscriptionRepository : ISubscriptionRepository
+public class SubscriptionRepository : Repository<Subscription>, ISubscriptionRepository
 {
-    public Task<Subscription?> GetByIdAsync(Guid id)
-    {
-        throw new NotImplementedException();
-    }
+    public SubscriptionRepository(AppDbContext context) : base(context)
+    { }
 
-    public Task AddAsync(Subscription entity)
+    public async Task<bool> ExistsAsync(Guid movieId, Guid userId, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
-    }
-
-    public Task UpdateAsync(Subscription entity)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task DeleteAsync(Subscription entity)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<bool> ExistsAsync(Guid movieId, Guid userId)
-    {
-        throw new NotImplementedException();
+        return await _context.Subscriptions.AnyAsync(
+            s => s.MovieId == movieId && s.UserId == userId,
+            cancellationToken);
     }
 }
