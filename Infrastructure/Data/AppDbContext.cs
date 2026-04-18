@@ -15,6 +15,8 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
     public DbSet<Subscription> Subscriptions { get; set; }
     public DbSet<Screening> Screenings { get; set; }
     public DbSet<FestivalParticipation> FestivalParticipations { get; set; }
+    
+    public DbSet<RefreshToken> RefreshTokens { get; set; }
 
     public AppDbContext(DbContextOptions<AppDbContext> options) 
         : base(options)
@@ -98,6 +100,24 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
                 .WithMany(m => m.Screenings)
                 .HasForeignKey(screening => screening.MovieId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<RefreshToken>(entity =>
+        {
+            entity.HasIndex(refreshToken => refreshToken.TokenId).IsUnique();
+            entity.HasIndex(refreshToken => new { refreshToken.UserId, refreshToken.RevokedAt })
+                .HasDatabaseName("IX_RefreshTokens_RevokedAt");
+            
+            entity.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(refreshToken => refreshToken.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            
+            entity.Property(rt => rt.TokenId).HasMaxLength(128).IsRequired();
+            entity.Property(rt => rt.ReplacedByTokenId).HasMaxLength(128).IsRequired(false);;
+            entity.Property(rt => rt.ExpiryDate).IsRequired();
+            entity.Property(rt => rt.CreatedAt).IsRequired();
+            entity.Property(rt => rt.UserId).HasMaxLength(128).IsRequired();
         });
     }
 
