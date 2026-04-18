@@ -55,4 +55,7 @@ public class MovieRepository : Repository<Movie>, IMovieRepository
             v => v.Average,
             cancellationToken);
     }
+    
+    public async Task<int> GetTotalCountAsync(CancellationToken cancellationToken)
+        => await _context.Movies.CountAsync(m => m.IsPublished, cancellationToken);
 }
