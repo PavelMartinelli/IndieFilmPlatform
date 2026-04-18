@@ -11,7 +11,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
+using Application.Behaviors;
+using Application.Mappings;
+using FluentValidation;
+using MediatR;
 using Microsoft.OpenApi;
+using WebAPI.DTO;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -125,6 +130,12 @@ builder.Services.AddIdentity<AppUser, IdentityRole<Guid>>(options =>
 
 // Фоновая очистка токенов
 builder.Services.AddHostedService<TokenCleanupService>();
+
+// MediatR
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateMovieDto).Assembly));
+builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(CreateMovieDto).Assembly);
+builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
 // 7. Построение приложения
 var app = builder.Build();
