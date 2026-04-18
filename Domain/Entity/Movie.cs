@@ -13,7 +13,7 @@ public class Movie : Entity<Guid>, IAggregateRoot
     public string? PosterUrl { get; private set; }
     public string? TrailerUrl {get; private set;}
     public string? VideoUrl {get; private set;}
-    public bool IsPublished {get; private set;}
+    public bool IsPublished {get; set;}
     public DateTime CreatedAt { get; private set; }
     
     public Guid CreatorId { get; private set; }
